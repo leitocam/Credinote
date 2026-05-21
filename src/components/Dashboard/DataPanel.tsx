@@ -10,6 +10,7 @@ interface Props {
   address: `0x${string}` | undefined
   balanceData: BalanceData | undefined
   isDemoMode?: boolean
+  onChainLoading?: boolean
   state: DashboardState
   setState: Dispatch<SetStateAction<DashboardState>>
   onGenerateZkProof: () => void
@@ -56,7 +57,7 @@ function DataRow({ label, value, mono = false }: { label: string; value: string;
   )
 }
 
-export default function DataPanel({ address, balanceData, isDemoMode = false, state, setState, onGenerateZkProof }: Props) {
+export default function DataPanel({ address, balanceData, isDemoMode = false, onChainLoading = false, state, setState, onGenerateZkProof }: Props) {
   const set = <K extends keyof DashboardState>(key: K, value: DashboardState[K]) =>
     setState(s => ({ ...s, [key]: value }))
 
@@ -87,8 +88,14 @@ export default function DataPanel({ address, balanceData, isDemoMode = false, st
         />
       </Section>
 
-      {/* On-chain metrics (simulated) */}
-      <Section title="Métricas On-Chain (Oráculo)">
+      {/* On-chain metrics */}
+      <Section title={
+        onChainLoading
+          ? 'Métricas On-Chain — Leyendo blockchain...'
+          : import.meta.env.VITE_ALCHEMY_API_KEY
+          ? 'Métricas On-Chain — Live ✓'
+          : 'Métricas On-Chain (Simuladas)'
+      }>
         <SliderRow
           label="Antigüedad de wallet (meses)"
           value={state.walletAgeMons} min={1} max={60} step={1}

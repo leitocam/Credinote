@@ -1,8 +1,12 @@
-import { useState, useMemo } from 'react'
-import { useAccount, useBalance } from 'wagmi'
+import { useState, useMemo, useEffect } from 'react'
+import { useAccount, useBalance, useChainId } from 'wagmi'
 import { calculateScore } from '../../lib/scoring'
+import { fetchOnChainData } from '../../lib/onchain'
+import { loadHistory, saveScore, updateCid, clearHistory, type ScoreRecord } from '../../lib/history'
+import { pinScoreToPinata } from '../../lib/ipfs'
 import DataPanel from './DataPanel'
 import ScorePanel from './ScorePanel'
+import ScoreHistory from './ScoreHistory'
 
 export interface DashboardState {
   monthlyIncome: number
@@ -28,6 +32,7 @@ interface DashboardProps {
 
 export default function Dashboard({ demoMode = false, onExitDemo }: DashboardProps) {
   const { address: realAddress } = useAccount()
+  const chainId = useChainId()
   const { data: realBalance } = useBalance({ address: demoMode ? undefined : realAddress })
 
   const address = demoMode ? DEMO_ADDRESS : realAddress
@@ -47,6 +52,22 @@ export default function Dashboard({ demoMode = false, onExitDemo }: DashboardPro
     zkProofHash: '',
   })
 
+  const [onChainLoading, setOnChainLoading] = useState(false)
+  const [history, setHistory] = useState<ScoreRecord[]>(() => loadHistory())
+
+  // Auto-fill wallet age and DeFi interactions from Alchemy when wallet connects
+  useEffect(() => {
+    if (!realAddress || demoMode) return
+    setOnChainLoading(true)
+    fetchOnChainData(realAddress, chainId)
+      .then(data => {
+        if (data) {
+          setState(s => ({ ...s, walletAgeMons: data.walletAgeMons, defiInteractions: data.defiInteractions }))
+        }
+      })
+      .finally(() => setOnChainLoading(false))
+  }, [realAddress, chainId, demoMode])
+
   const ethBalance = parseFloat(balanceData?.formatted ?? '0.8')
 
   const score = useMemo(() => calculateScore({
@@ -65,12 +86,33 @@ export default function Dashboard({ demoMode = false, onExitDemo }: DashboardPro
   ])
 
   const handleGenerateZkProof = async () => {
+    const currentScore = score
     setState(s => ({ ...s, zkProofState: 'generating', zkProofHash: '' }))
     await new Promise(r => setTimeout(r, 2600))
     const hash = '0x' + Array.from({ length: 64 }, () =>
       Math.floor(Math.random() * 16).toString(16)
     ).join('')
     setState(s => ({ ...s, zkProofState: 'verified', zkProofHash: hash }))
+
+    // Persist to localStorage
+    const record = saveScore({
+      address: address ?? 'unknown',
+      isDemoMode: demoMode,
+      score: currentScore,
+      inputs: {
+        ethBalance,
+        monthlyIncome: state.monthlyIncome,
+        stakingEth: state.stakingEth,
+        walletAgeMons: state.walletAgeMons,
+        defiInteractions: state.defiInteractions,
+      },
+      proofHash: hash,
+    })
+    setHistory(prev => [record, ...prev])
+
+    // Fire-and-forget IPFS upload — never blocks the UI
+    pinScoreToPinata(record, `CrediScore-${record.id}`)
+      .then(cid => { if (cid) updateCid(record.id, cid) })
   }
 
   return (
@@ -95,6 +137,7 @@ export default function Dashboard({ demoMode = false, onExitDemo }: DashboardPro
             address={address}
             balanceData={balanceData}
             isDemoMode={demoMode}
+            onChainLoading={onChainLoading}
             state={state}
             setState={setState}
             onGenerateZkProof={handleGenerateZkProof}
@@ -109,6 +152,13 @@ export default function Dashboard({ demoMode = false, onExitDemo }: DashboardPro
           />
         </div>
       </div>
+
+      {history.length > 0 && (
+        <ScoreHistory
+          history={history}
+          onClear={() => { clearHistory(); setHistory([]) }}
+        />
+      )}
     </main>
   )
 }
