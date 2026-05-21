@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code} %{content_type}\" \"http://localhost:5174/favicon.png\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code} %{content_type}\" \"http://localhost:5174/src/assets/Favicon.png\")",
+      "PowerShell(Get-ChildItem -Path \"d:\\\\uni\\\\gerencia de las tic\\\\Credinote\\\\Prototype\" -Force | Select-Object Name, @{Name=\"Type\";Expression={if\\($_.PSIsContainer\\){\"Directory\"}else{\"File\"}}} | Format-Table -AutoSize)",
+      "PowerShell(Get-ChildItem -Path \"d:\\\\uni\\\\gerencia de las tic\\\\Credinote\\\\Prototype\\\\src\" -Recurse -Force | Select-Object FullName | ForEach-Object { $_.FullName.Substring\\('d:\\\\uni\\\\gerencia de las tic\\\\Credinote\\\\Prototype\\\\'.Length\\) })"
+    ],
+    "additionalDirectories": [
+      "\\dev"
+    ]
+  }
+}

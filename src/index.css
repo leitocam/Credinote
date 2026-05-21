@@ -1,0 +1,87 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #080C12;
+    color: #e2e8f0;
+    font-family: 'DM Sans', Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #080C12;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #111C2E;
+    border-radius: 3px;
+  }
+}
+
+@layer utilities {
+  .glow-green {
+    box-shadow: 0 0 0 1px #6EE7B7, 0 0 24px rgba(110, 231, 183, 0.25), 0 0 48px rgba(110, 231, 183, 0.08);
+  }
+
+  .glow-amber {
+    box-shadow: 0 0 0 1px #F59E0B, 0 0 24px rgba(245, 158, 11, 0.25), 0 0 48px rgba(245, 158, 11, 0.08);
+  }
+
+  .font-mono {
+    font-family: 'DM Mono', ui-monospace, monospace;
+  }
+}
+
+/* RainbowKit dark overrides */
+[data-rk] {
+  --rk-colors-accentColor: #38BDF8 !important;
+  --rk-colors-accentColorForeground: #080C12 !important;
+  --rk-colors-modalBackground: #0D1520 !important;
+  --rk-colors-modalBorder: #111C2E !important;
+}
+
+/* Slider thumb styling */
+input[type="range"] {
+  accent-color: #38BDF8;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #38BDF8;
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.5);
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: #111C2E;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: #38BDF8;
+  cursor: pointer;
+}
